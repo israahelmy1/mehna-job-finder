@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehna — Job Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="#/"><span class="brand-mark">M</span><span data-i18n="brand">Mehna</span></a>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#/jobs" data-route="jobs" data-i18n="navBrowse">Browse Jobs</a>
+      <a href="#/saved" data-route="saved"><span data-i18n="navSaved">Saved Jobs</span> <span class="count" id="savedCount">0</span></a>
+    </nav>
+    <div class="nav-actions" id="navActions">
+      <button class="btn btn-ghost lang-btn" id="langBtn" aria-label="Language">EN | عربي</button>
+      <span id="authSlot"></span>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- HOME -->
+  <section class="view" data-view="home">
+    <div class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow" data-i18n="heroEyebrow">Roles across Egypt, the Gulf and beyond</p>
+          <h1 data-i18n="heroTitle">Find work that fits the life you want.</h1>
+          <p class="lead" data-i18n="heroSub">Verified employers, transparent salaries and a simple application process — in Arabic and English.</p>
+          <form class="search-bar" id="heroSearch">
+            <label class="sb-field"><span data-i18n="fKeyword">Job title or keyword</span>
+              <input type="search" id="heroKw" data-i18n-ph="phKeyword" placeholder="e.g. Designer, Accountant"></label>
+            <label class="sb-field"><span data-i18n="fLocation">Location</span>
+              <select id="heroLoc"></select></label>
+            <label class="sb-field"><span data-i18n="fMode">Work mode</span>
+              <select id="heroMode">
+                <option value="" data-i18n="anyMode">Any mode</option>
+                <option value="onsite" data-i18n="mOnsite">On-site</option>
+                <option value="hybrid" data-i18n="mHybrid">Hybrid</option>
+                <option value="remote" data-i18n="mRemote">Remote</option>
+              </select></label>
+            <button class="btn btn-primary" type="submit" data-i18n="search">Search jobs</button>
+          </form>
+          <div class="pills"><span class="muted" data-i18n="popular">Popular:</span><span id="popularPills" class="pill-row"></span></div>
+        </div>
+        <aside class="hero-card" aria-hidden="true">
+          <div class="stat"><strong id="statJobs">0</strong><span data-i18n="statJobs">open roles</span></div>
+          <div class="stat"><strong id="statCos">0</strong><span data-i18n="statCos">hiring companies</span></div>
+          <div class="stat"><strong>92%</strong><span data-i18n="statSalary">of roles list a salary</span></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="container section">
+      <div class="section-head"><h2 data-i18n="secFeatured">Recent openings</h2><a class="link" href="#/jobs" data-i18n="viewAll">View all jobs →</a></div>
+      <div class="grid-3" id="featuredList"></div>
+    </div>
+
+    <div class="container section">
+      <div class="section-head"><h2 data-i18n="secCats">Browse by function</h2></div>
+      <div class="grid-4" id="catGrid"></div>
+    </div>
+
+    <div class="container section">
+      <div class="section-head"><h2 data-i18n="secHow">How it works</h2></div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><h3 data-i18n="how1t">Search with clarity</h3><p data-i18n="how1d">Filter by location, work mode, level and salary to see only what's relevant.</p></li>
+        <li><span class="step-n">2</span><h3 data-i18n="how2t">Review the full picture</h3><p data-i18n="how2d">Read responsibilities, requirements and benefits before you spend time applying.</p></li>
+        <li><span class="step-n">3</span><h3 data-i18n="how3t">Apply in minutes</h3><p data-i18n="how3d">Send your details, CV and a short note in one focused form.</p></li>
+      </ol>
+    </div>
+
+    <div class="container section">
+      <div class="callout">
+        <div><h2 data-i18n="coTitle">Hiring? Reach candidates who read the details.</h2><p data-i18n="coText">Post a role with a clear salary range and get applications from people who actually fit.</p></div>
+        <button class="btn btn-light" id="postJobBtn" data-i18n="coBtn">Post a job</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="view" data-view="jobs" hidden>
+    <div class="container page">
+      <div class="page-head"><h1 data-i18n="browseTitle">Browse jobs</h1><p class="muted" id="resultCount"></p></div>
+      <div class="browse-layout">
+        <aside class="filters card" id="filters">
+          <div class="filters-top"><h2 data-i18n="filters">Filters</h2><button class="link-btn" id="resetFilters" data-i18n="reset">Reset</button></div>
+          <label class="field"><span data-i18n="fKeyword">Job title or keyword</span><input type="search" id="fKw" data-i18n-ph="phKeyword"></label>
+          <label class="field"><span data-i18n="fLocation">Location</span><select id="fLoc"></select></label>
+          <label class="field"><span data-i18n="fType">Job type</span>
+            <select id="fType">
+              <option value="" data-i18n="anyType">All types</option>
+              <option value="full" data-i18n="tFull">Full-time</option>
+              <option value="part" data-i18n="tPart">Part-time</option>
+              <option value="contract" data-i18n="tContract">Contract</option>
+              <option value="remote" data-i18n="mRemote">Remote</option>
+              <option value="hybrid" data-i18n="mHybrid">Hybrid</option>
+            </select></label>
+          <label class="field"><span data-i18n="fLevel">Experience level</span>
+            <select id="fLevel">
+              <option value="" data-i18n="anyLevel">All levels</option>
+              <option value="junior" data-i18n="lJunior">Junior</option>
+              <option value="mid" data-i18n="lMid">Mid-level</option>
+              <option value="senior" data-i18n="lSenior">Senior</option>
+            </select></label>
+          <label class="field"><span data-i18n="fSalary">Minimum salary (USD / month)</span>
+            <select id="fSalary">
+              <option value="0" data-i18n="anySalary">Any</option>
+              <option value="500">500+</option><option value="1000">1,000+</option>
+              <option value="2000">2,000+</option><option value="4000">4,000+</option>
+            </select></label>
+          <label class="field"><span data-i18n="fPosted">Date posted</span>
+            <select id="fPosted">
+              <option value="0" data-i18n="anyDate">Any time</option>
+              <option value="1" data-i18n="d24">Last 24 hours</option>
+              <option value="7" data-i18n="d7">Last 7 days</option>
+              <option value="30" data-i18n="d30">Last 30 days</option>
+            </select></label>
+        </aside>
+        <div>
+          <div class="sort-row">
+            <button class="btn btn-ghost filter-toggle" id="filterToggle" data-i18n="filters">Filters</button>
+            <label class="inline"><span data-i18n="sortBy">Sort by</span>
+              <select id="fSort"><option value="recent" data-i18n="sRecent">Most recent</option><option value="salary" data-i18n="sSalary">Highest salary</option></select></label>
+          </div>
+          <div class="job-list" id="jobList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL -->
+  <section class="view" data-view="detail" hidden>
+    <div class="container page" id="detailBox"></div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="view" data-view="saved" hidden>
+    <div class="container page">
+      <div class="page-head split">
+        <div><h1 data-i18n="savedTitle">Saved jobs</h1><p class="muted" id="savedSub"></p></div>
+        <label class="inline"><span data-i18n="fType">Job type</span>
+          <select id="savedFilter">
+            <option value="" data-i18n="anyType">All types</option>
+            <option value="full" data-i18n="tFull">Full-time</option>
+            <option value="part" data-i18n="tPart">Part-time</option>
+            <option value="contract" data-i18n="tContract">Contract</option>
+            <option value="remote" data-i18n="mRemote">Remote</option>
+            <option value="hybrid" data-i18n="mHybrid">Hybrid</option>
+          </select></label>
+      </div>
+      <div class="job-list" id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- AUTH -->
+  <section class="view" data-view="auth" hidden>
+    <div class="container page auth-wrap">
+      <div class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab" id="tabLogin" role="tab" data-i18n="login">Log in</button>
+          <button class="tab" id="tabRegister" role="tab" data-i18n="register">Register</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <h1 class="h2" data-i18n="welcomeBack">Welcome back</h1>
+          <p class="muted" data-i18n="loginSub">Log in to save jobs and track applications.</p>
+          <div class="field"><label for="lEmail" data-i18n="email">Email</label><input id="lEmail" type="email" autocomplete="email"><small class="err"></small></div>
+          <div class="field"><label for="lPass" data-i18n="password">Password</label>
+            <div class="pw"><input id="lPass" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="lPass" data-i18n="show">Show</button></div><small class="err"></small></div>
+          <label class="check"><input type="checkbox" id="lRemember" checked><span data-i18n="remember">Remember me</span></label>
+          <p class="form-msg err-text" id="loginMsg" hidden></p>
+          <button class="btn btn-primary block" type="submit" data-i18n="login">Log in</button>
+          <p class="hint" data-i18n="demoHint">Demo account: demo@mehna.app / Demo1234</p>
+        </form>
+
+        <form id="registerForm" novalidate hidden>
+          <h1 class="h2" data-i18n="createAcc">Create your account</h1>
+          <p class="muted" data-i18n="regSub">Free for job seekers. Takes under a minute.</p>
+          <div class="field"><label for="rName" data-i18n="fullName">Full name</label><input id="rName" type="text" autocomplete="name"><small class="err"></small></div>
+          <div class="field"><label for="rEmail" data-i18n="email">Email</label><input id="rEmail" type="email" autocomplete="email"><small class="err"></small></div>
+          <div class="field"><label for="rPass" data-i18n="password">Password</label>
+            <div class="pw"><input id="rPass" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="rPass" data-i18n="show">Show</button></div><small class="err"></small></div>
+          <div class="field"><label for="rPass2" data-i18n="confirmPw">Confirm password</label>
+            <div class="pw"><input id="rPass2" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="rPass2" data-i18n="show">Show</button></div><small class="err"></small></div>
+          <label class="check"><input type="checkbox" id="rTerms"><span data-i18n="terms">I agree to the Terms and Privacy Policy</span></label>
+          <small class="err" id="termsErr"></small>
+          <button class="btn btn-primary block" type="submit" data-i18n="register">Register</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- APPLY DIALOG -->
+<dialog id="applyDialog" class="dialog">
+  <div id="applyFormView">
+    <div class="dialog-head">
+      <div><h2 class="h2" data-i18n="applyTitle">Apply for this role</h2><p class="muted" id="applyJobName"></p></div>
+      <button class="icon-btn" id="applyClose" aria-label="Close">✕</button>
+    </div>
+    <form id="applyForm" novalidate>
+      <div class="two-col">
+        <div class="field"><label for="aName" data-i18n="fullName">Full name</label><input id="aName" type="text" autocomplete="name"><small class="err"></small></div>
+        <div class="field"><label for="aEmail" data-i18n="email">Email</label><input id="aEmail" type="email" autocomplete="email"><small class="err"></small></div>
+        <div class="field"><label for="aPhone" data-i18n="phone">Phone</label><input id="aPhone" type="tel" dir="ltr" autocomplete="tel"><small class="err"></small></div>
+        <div class="field"><label for="aLink" data-i18n="link">Portfolio / LinkedIn URL <em data-i18n="optional">(optional)</em></label><input id="aLink" type="url" dir="ltr" placeholder="https://"><small class="err"></small></div>
+      </div>
+      <div class="field"><label data-i18n="resume">Resume / CV</label>
+        <label class="upload" for="aFile"><input id="aFile" type="file" accept=".pdf,.doc,.docx"><span id="fileName" data-i18n="upload">Choose a PDF or Word file (max 5 MB)</span></label><small class="err"></small></div>
+      <div class="field"><label for="aNote" data-i18n="cover">Cover note</label><textarea id="aNote" rows="4" maxlength="600"></textarea><small class="counter"><span id="noteCount">0</span>/600</small><small class="err"></small></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-ghost" id="applyCancel" data-i18n="cancel">Cancel</button><button type="submit" class="btn btn-primary" data-i18n="submitApp">Submit application</button></div>
+    </form>
+  </div>
+  <div id="applyDoneView" hidden class="done">
+    <div class="check-circle">✓</div>
+    <h2 class="h2" data-i18n="doneTitle">Application sent</h2>
+    <p class="muted" id="doneText"></p>
+    <div class="dialog-actions center"><button class="btn btn-ghost" id="doneBrowse" data-i18n="keepBrowsing">Keep browsing</button><button class="btn btn-primary" id="doneClose" data-i18n="close">Close</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer class="site-footer"><div class="container"><span>© 2026 <span data-i18n="brand">Mehna</span></span><span class="muted" data-i18n="footer">Honest listings. Clear salaries.</span></div></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
